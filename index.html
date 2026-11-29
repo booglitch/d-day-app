@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="ko" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>D-DAY Momentum | 스마트 D-Day 카운터</title>
+  <meta name="description" content="미니멀하고 세련된 모바일 친화적 React D-Day 카운터 웹 앱">
+
+  <!-- Google Material Symbols & Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "inverse-primary": "#c0c6db",
+            "outline": "#76777d",
+            "primary-fixed": "#dce2f7",
+            "primary": "#000000",
+            "secondary-fixed": "#6ffbbe",
+            "secondary-container": "#6cf8bb",
+            "on-secondary-fixed": "#002113",
+            "inverse-on-surface": "#ebf1ff",
+            "on-error-container": "#93000a",
+            "surface-bright": "#f9f9ff",
+            "inverse-surface": "#2a313d",
+            "surface-dim": "#d3daea",
+            "on-secondary-container": "#00714d",
+            "secondary-fixed-dim": "#4edea3",
+            "surface-container-highest": "#dce2f3",
+            "outline-variant": "#c6c6cd",
+            "tertiary": "#000000",
+            "surface-variant": "#dce2f3",
+            "on-tertiary-fixed": "#410006",
+            "surface-tint": "#575e70",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f0f3ff",
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#45464c",
+            "tertiary-fixed-dim": "#ffb3b0",
+            "surface-container-lowest": "#ffffff",
+            "surface": "#f9f9ff",
+            "on-primary-fixed-variant": "#404758",
+            "tertiary-fixed": "#ffdad8",
+            "on-tertiary-container": "#e05456",
+            "error": "#ba1a1a",
+            "on-background": "#151c27",
+            "on-surface": "#151c27",
+            "tertiary-container": "#410006",
+            "primary-fixed-dim": "#c0c6db",
+            "surface-container": "#e7eefe",
+            "secondary": "#006c49",
+            "background": "#f9f9ff",
+            "on-secondary-fixed-variant": "#005236",
+            "on-tertiary-fixed-variant": "#8c1520",
+            "on-primary-container": "#7d8497",
+            "on-primary-fixed": "#141b2b",
+            "on-tertiary": "#ffffff",
+            "on-primary": "#ffffff",
+            "primary-container": "#141b2b",
+            "surface-container-high": "#e2e8f8",
+            "on-error": "#ffffff"
+          },
+          fontFamily: {
+            sans: ['Inter', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- React 18 & ReactDOM via CDN with unpkg fallback -->
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script>window.React || document.write('<script src="https://unpkg.com/react@18/umd/react.production.min.js"><\/script>')</script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script>window.ReactDOM || document.write('<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"><\/script>')</script>
+  
+  <!-- Babel Standalone for in-browser JSX support -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.10/babel.min.js"></script>
+  <script>window.Babel || document.write('<script src="https://unpkg.com/@babel/standalone/babel.min.js"><\/script>')</script>
+
+  <style>
+    body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    ::-webkit-scrollbar { display: none; }
+    
+    /* Card Hover & Press Transitions */
+    .momentum-card {
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    }
+    .momentum-card:active {
+      transform: scale(0.985);
+    }
+
+    /* Modal Animation */
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal-pop {
+      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Toast Animation */
+    @keyframes toastFloat {
+      from { opacity: 0; transform: translateY(14px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-toast {
+      animation: toastFloat 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#f9f9ff] dark:bg-slate-950 text-[#151c27] dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+  <!-- React Mount Point -->
+  <div id="root" class="min-h-screen flex flex-col"></div>
+
+  <!-- React JSX Application -->
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useCallback, useRef } = React;
+
+    const STORAGE_KEY = 'dday_momentum_store_v2';
+    const THEME_KEY = 'dday_momentum_theme_v2';
+
+    // Categories list exactly matching the design
+    const CATEGORIES = [
+      { id: 'all', label: '전체', icon: '' },
+      { id: 'trip', label: '여행', icon: '✈️' },
+      { id: 'exam', label: '시험', icon: '📚' },
+      { id: 'love', label: '기념일', icon: '❤️' },
+      { id: 'work', label: '일/프로젝트', icon: '💼' },
+      { id: 'family', label: '가족', icon: '🎂' },
+      { id: 'etc', label: '기타', icon: '📌' }
+    ];
+
+    function getTodayString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysToToday(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    /**
+     * D-Day calculation with local timezone midnight precision
+     */
+    function calculateDday(targetDateStr) {
+      if (!targetDateStr) {
+        return { diffDays: 0, badgeText: 'D-Day', type: 'today', remainingHours: 0, relativeText: '오늘', formattedDate: '' };
+      }
+
+      const parts = targetDateStr.split('-');
+      if (parts.length !== 3) {
+        return { diffDays: 0, badgeText: 'D-Day', type: 'today', remainingHours: 0, relativeText: '오류', formattedDate: targetDateStr };
+      }
+
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+
+      const targetMidnight = new Date(year, month, day, 0, 0, 0, 0);
+      const now = new Date();
+      const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+
+      const diffTime = targetMidnight.getTime() - todayMidnight.getTime();
+      const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+      const remainingHours = diffDays > 0 ? diffDays * 24 : 0;
+
+      let badgeText = '';
+      let type = ''; // 'today' | 'upcoming' | 'past'
+      let relativeText = '';
+      let statusSub = '';
+
+      if (diffDays === 0) {
+        badgeText = 'D-Day';
+        type = 'today';
+        relativeText = '오늘 마감';
+        statusSub = 'TODAY';
+      } else if (diffDays > 0) {
+        badgeText = `D-${diffDays}`;
+        type = 'upcoming';
+        relativeText = `${diffDays}일 남음`;
+        statusSub = 'REMAINING';
+      } else {
+        const pastDays = Math.abs(diffDays);
+        badgeText = `D+${pastDays}`;
+        type = 'past';
+        relativeText = `${pastDays}일 지남`;
+        statusSub = 'ELAPSED';
+      }
+
+      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+      const dayOfWeek = dayNames[targetMidnight.getDay()];
+      const formattedDate = `${year}년 ${month + 1}월 ${day}일 (${dayOfWeek})`;
+      const shortDate = `${year}. ${String(month + 1).padStart(2, '0')}. ${String(day).padStart(2, '0')} ${dayOfWeek}요일`;
+
+      return {
+        diffDays,
+        badgeText,
+        type,
+        statusSub,
+        remainingHours,
+        relativeText,
+        formattedDate,
+        shortDate
+      };
+    }
+
+    /**
+     * Initial Seed Items matching the user screenshot
+     */
+    function getInitialItems() {
+      return [
+        {
+          id: 'item-1',
+          title: 'Paris Trip (파리 여행)',
+          targetDate: addDaysToToday(12),
+          category: 'trip',
+          categoryLabel: '여행',
+          subLabel: '에펠탑 투어',
+          memo: '항공권 발권 완료 및 루브르 박물관 사전 예약',
+          progressPercent: 78,
+          isHero: true,
+          isCompleted: false,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'item-2',
+          title: 'AntiGravity 코딩 프로젝트 🚀',
+          targetDate: getTodayString(),
+          category: 'work',
+          categoryLabel: '프로젝트',
+          subLabel: '오늘 마감',
+          memo: '오늘 오후 6:00 발표 · 최종 빌드 배포',
+          checklistText: '체크리스트 4/5 완료',
+          checklistPercent: 80,
+          isCompleted: false,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'item-3',
+          title: '1학기 기말고사 📚',
+          targetDate: addDaysToToday(45),
+          category: 'exam',
+          categoryLabel: '시험',
+          subLabel: '학사일정',
+          memo: '중앙도서관 열람실 예약 및 기출 풀이',
+          progressPercent: 35,
+          isCompleted: false,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'item-4',
+          title: '우리 1000일 기념일 ❤️',
+          targetDate: addDaysToToday(-100),
+          category: 'love',
+          categoryLabel: '기념일',
+          subLabel: '함께한 지 100일째',
+          memo: '2022. 08. 18 시작 · 제주도 여행 예약 완료',
+          milestoneText: '다음 기념일: 1200일 (100일 뒤)',
+          isCompleted: false,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: 'item-5',
+          title: '부모님 결혼기념일 🎂',
+          targetDate: addDaysToToday(57),
+          category: 'family',
+          categoryLabel: '가족',
+          subLabel: '은혼식 식사',
+          memo: '롯데호텔 다이닝 룸 예약 및 꽃다발 준비',
+          isCompleted: false,
+          createdAt: new Date().toISOString()
+        }
+      ];
+    }
+
+    // ==========================================
+    // SUB-COMPONENTS
+    // ==========================================
+
+    /**
+     * Top Fixed Navigation Header
+     */
+    function AppHeader({ theme, toggleTheme, onOpenAdd, searchQuery, onSearchChange, isSearching, setIsSearching }) {
+      return (
+        <header className="fixed top-0 w-full z-50 pt-safe bg-[#f9f9ff]/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-black/[0.04] dark:border-white/[0.06] transition-colors">
+          <div className="max-w-md mx-auto h-16 px-5 flex items-center justify-between">
+            {/* Logo & Greeting */}
+            <div className="flex flex-col justify-center">
+              <div className="flex items-center gap-1.5">
+                <span className="font-extrabold text-[19px] tracking-tight text-[#151c27] dark:text-white">D-DAY</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#e2e8f8] dark:bg-slate-800 text-[#45464c] dark:text-slate-300 text-[10px] font-bold tracking-wider uppercase">
+                  Momentum
+                </span>
+              </div>
+              <span className="text-[12px] font-medium text-[#76777d] dark:text-slate-400 mt-0.5">
+                Hello, Alex
+              </span>
+            </div>
+
+            {/* Right Action Icons */}
+            <div className="flex items-center gap-1.5">
+              {/* Search Toggle Button */}
+              <button
+                type="button"
+                onClick={() => setIsSearching(!isSearching)}
+                aria-label="Search"
+                className={`w-10 h-10 flex items-center justify-center rounded-xl transition-all ${
+                  isSearching
+                    ? 'bg-black text-white dark:bg-white dark:text-black'
+                    : 'bg-[#f0f3ff]/90 dark:bg-slate-900 text-[#151c27] dark:text-slate-200 hover:bg-[#e7eefe] dark:hover:bg-slate-800'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[20px]">search</span>
+              </button>
+
+              {/* Theme Toggle Button */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle Theme"
+                className="w-10 h-10 flex items-center justify-center rounded-xl bg-[#f0f3ff]/90 dark:bg-slate-900 text-[#151c27] dark:text-slate-200 hover:bg-[#e7eefe] dark:hover:bg-slate-800 transition-colors"
+              >
+                <span className="material-symbols-outlined text-[20px]">
+                  {theme === 'dark' ? 'light_mode' : 'dark_mode'}
+                </span>
+              </button>
+
+              {/* User Avatar */}
+              <div className="w-8 h-8 rounded-full bg-black dark:bg-indigo-600 flex items-center justify-center ml-1 text-white shadow-sm">
+                <span className="material-symbols-outlined text-[18px]">person</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Collapsible Search Input */}
+          {isSearching && (
+            <div className="max-w-md mx-auto px-5 pb-3 pt-1 animate-modal-pop">
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="D-Day 제목 또는 메모 검색..."
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  autoFocus
+                  className="w-full pl-9 pr-8 py-2 text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white transition-all shadow-sm"
+                />
+                <span className="material-symbols-outlined text-[18px] text-slate-400 absolute left-2.5 top-2.5 pointer-events-none">search</span>
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => onSearchChange('')}
+                    className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">close</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </header>
+      );
+    }
+
+    /**
+     * Subheader: Date & Meta Counters
+     */
+    function SubHeader({ currentDateStr, activeCount, completedCount }) {
+      return (
+        <section className="flex flex-col gap-1.5 pt-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[13px] font-semibold text-[#45464c] dark:text-slate-400 tracking-tight">
+              {currentDateStr}
+            </span>
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#e2e8f8] dark:bg-slate-800 text-[#45464c] dark:text-slate-300 text-[11px] font-bold">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#006c49] dark:bg-[#4edea3] animate-pulse"></span>
+              <span>진행 중 {activeCount} · 완료 {completedCount}</span>
+            </div>
+          </div>
+          <h2 className="text-[20px] font-bold text-[#151c27] dark:text-white tracking-tight leading-snug">
+            오늘도 특별한 하루를 준비하세요 <span className="inline-block hover:rotate-12 transition-transform duration-300">☀️</span>
+          </h2>
+        </section>
+      );
+    }
+
+    /**
+     * Hero Highlight Card (Imminent Event)
+     */
+    function HeroHighlightCard({ item, onClickDetail }) {
+      if (!item) return null;
+
+      const { diffDays, badgeText, formattedDate, remainingHours } = calculateDday(item.targetDate);
+      const percent = item.progressPercent || 78;
+
+      return (
+        <section
+          onClick={() => onClickDetail(item)}
+          className="relative w-full rounded-[24px] bg-white dark:bg-slate-900 shadow-[0_12px_36px_-6px_rgba(20,27,43,0.08)] dark:shadow-[0_12px_36px_-6px_rgba(0,0,0,0.5)] border border-slate-100 dark:border-slate-800/80 overflow-hidden cursor-pointer transition-transform duration-200 active:scale-[0.985] group"
+        >
+          {/* Ambient Pastel Glow Washes */}
+          <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-[#6ffbbe]/40 dark:bg-[#006c49]/30 blur-3xl pointer-events-none"></div>
+          <div className="absolute -bottom-16 -left-12 w-44 h-44 rounded-full bg-[#ffdad8]/40 dark:bg-pink-900/20 blur-3xl pointer-events-none"></div>
+
+          <div className="relative p-5 sm:p-6 flex flex-col gap-4">
+            {/* Top Row: Category Pill & Detail Link */}
+            <div className="flex items-center justify-between">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e2e8f8]/80 dark:bg-slate-800/80 backdrop-blur-md">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#006c49] opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#006c49]"></span>
+                </span>
+                <span className="text-[11px] font-bold text-[#151c27] dark:text-slate-200 tracking-wider uppercase">
+                  {item.categoryLabel || '여행'} · {badgeText}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-0.5 text-[#45464c] dark:text-slate-400 group-hover:text-black dark:group-hover:text-white transition-colors">
+                <span className="text-[12px] font-semibold">상세보기</span>
+                <span className="material-symbols-outlined text-[16px]">chevron_right</span>
+              </div>
+            </div>
+
+            {/* Main Title & Giant Counter */}
+            <div className="flex items-end justify-between pt-1">
+              <div className="flex flex-col gap-1 min-w-0 pr-2">
+                <h3 className="text-[24px] font-bold text-[#151c27] dark:text-white tracking-tight truncate">
+                  {item.title}
+                </h3>
+                <p className="text-[13px] text-[#76777d] dark:text-slate-400 flex items-center gap-1.5 truncate">
+                  <span className="material-symbols-outlined text-[16px] text-[#76777d]">flight_takeoff</span>
+                  <span>{formattedDate} {item.subLabel ? `· ${item.subLabel}` : ''}</span>
+                </p>
+              </div>
+
+              <div className="flex flex-col items-end shrink-0">
+                <span className="text-[42px] font-extrabold text-black dark:text-white tracking-tighter leading-none">
+                  {badgeText}
+                </span>
+                <span className="text-[11px] font-bold px-2 py-0.5 mt-1.5 rounded-md bg-[#dce2f3] dark:bg-slate-800 text-[#45464c] dark:text-slate-300">
+                  {remainingHours > 0 ? `${remainingHours}시간 남음` : '오늘 당일'}
+                </span>
+              </div>
+            </div>
+
+            {/* Linear Visual Progress */}
+            <div className="flex flex-col gap-1.5 pt-1">
+              <div className="flex items-center justify-between text-[11px] font-bold text-[#45464c] dark:text-slate-400">
+                <span>진척도 {percent}% 경과</span>
+                <span className="text-[#006c49] dark:text-[#4edea3]">목표일까지 {diffDays > 0 ? `${diffDays}일 남음` : '디데이'}</span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-[#e2e8f8] dark:bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#006c49] dark:bg-[#4edea3] transition-all duration-700 ease-out"
+                  style={{ width: `${percent}%` }}
+                ></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /**
+     * Category Filter Pills Bar
+     */
+    function CategoryFilterBar({ selectedCategory, onSelectCategory, categoryCounts, totalCount }) {
+      return (
+        <section className="flex flex-col gap-2">
+          <div className="flex items-center justify-between px-0.5">
+            <span className="text-[11px] font-bold text-[#45464c] dark:text-slate-400 tracking-wider uppercase">카테고리</span>
+            <span className="text-[12px] font-medium text-[#76777d] dark:text-slate-500">전체 {totalCount}개</span>
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-5 px-5 scrollbar-none">
+            {CATEGORIES.map(cat => {
+              const isSelected = selectedCategory === cat.id;
+              const count = cat.id === 'all' ? totalCount : (categoryCounts[cat.id] || 0);
+
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => onSelectCategory(cat.id)}
+                  className={`shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold transition-all duration-150 active:scale-95 ${
+                    isSelected
+                      ? 'bg-black text-white dark:bg-white dark:text-black shadow-sm'
+                      : 'bg-white dark:bg-slate-900 text-[#45464c] dark:text-slate-300 shadow-[0_2px_8px_rgba(0,0,0,0.03)] border border-slate-100 dark:border-slate-800 hover:bg-[#e7eefe] dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {cat.label} {cat.icon ? `${cat.icon} ` : ''}({count})
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      );
+    }
+
+    /**
+     * Modular Milestone Card Item
+     */
+    function MilestoneCard({ item, onToggleComplete, onClickCard, onDelete, onShare }) {
+      const { diffDays, badgeText, type, statusSub, shortDate } = calculateDday(item.targetDate);
+
+      // Card right badge theme based on status:
+      // Today: Mint green #6ffbbe
+      // Upcoming: Neutral gray #e7eefe
+      // Elapsed (Past): Soft pink/red #ffdad6
+      let badgeBg = 'bg-[#e7eefe] text-[#151c27] dark:bg-slate-800 dark:text-white';
+      let tagPillStyle = 'bg-[#e2e8f8] text-[#45464c] dark:bg-slate-800 dark:text-slate-300';
+      let subTextStyle = 'text-[#76777d] dark:text-slate-400';
+
+      if (type === 'today') {
+        badgeBg = 'bg-[#6ffbbe] text-[#002113] shadow-sm';
+        tagPillStyle = 'bg-[#6cf8bb] text-[#00714d]';
+        subTextStyle = 'text-[#006c49] font-medium flex items-center gap-1';
+      } else if (type === 'past') {
+        badgeBg = 'bg-[#ffdad6] text-[#93000a] dark:bg-rose-950/60 dark:text-rose-300';
+        tagPillStyle = 'bg-[#ffdad6] text-[#93000a] dark:bg-rose-950 dark:text-rose-300';
+      }
+
+      return (
+        <article
+          className={`momentum-card group relative rounded-[20px] bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-[0_4px_18px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.3)] border border-slate-100 dark:border-slate-800/80 transition-all cursor-pointer ${
+            item.isCompleted ? 'opacity-65' : ''
+          }`}
+          onClick={() => onClickCard(item)}
+        >
+          <div className="flex items-center justify-between gap-3">
+            {/* Left Content */}
+            <div className="flex flex-col gap-1 min-w-0 pr-1 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${tagPillStyle}`}>
+                  {item.categoryLabel || '일정'}
+                </span>
+                {item.subLabel && (
+                  <span className={`text-[12px] ${subTextStyle}`}>
+                    {type === 'today' && <span className="w-1.5 h-1.5 rounded-full bg-[#006c49] inline-block animate-pulse"></span>}
+                    {item.subLabel}
+                  </span>
+                )}
+                {item.isCompleted && (
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
+                    ✓ 완료됨
+                  </span>
+                )}
+              </div>
+
+              <h4 className={`text-[17px] font-bold text-[#151c27] dark:text-white tracking-tight truncate mt-0.5 ${item.isCompleted ? 'line-through text-slate-400 dark:text-slate-500' : ''}`}>
+                {item.title}
+              </h4>
+
+              <p className="text-[12px] text-[#76777d] dark:text-slate-400 truncate">
+                {shortDate} {item.memo ? `· ${item.memo}` : ''}
+              </p>
+            </div>
+
+            {/* Right Distinctive D-Day Badge Block */}
+            <div className={`flex flex-col items-center justify-center shrink-0 w-20 h-16 rounded-[16px] transition-transform ${badgeBg}`}>
+              <span className="text-[20px] sm:text-[22px] font-extrabold tracking-tighter leading-none">
+                {badgeText}
+              </span>
+              <span className="text-[10px] font-bold uppercase mt-1 tracking-wider opacity-90">
+                {statusSub}
+              </span>
+            </div>
+          </div>
+
+          {/* Micro Visual Progress / Checklist / Milestone row */}
+          {item.checklistText && (
+            <div className="mt-3 pt-2.5 flex items-center justify-between text-[12px] text-[#00714d] dark:text-[#4edea3] bg-[#f0f3ff] dark:bg-slate-800/60 px-3 py-1.5 rounded-xl">
+              <span className="flex items-center gap-1.5 font-medium">
+                <span className="material-symbols-outlined text-[16px] text-[#006c49]">task_alt</span>
+                {item.checklistText}
+              </span>
+              <span className="font-bold">{item.checklistPercent || 80}%</span>
+            </div>
+          )}
+
+          {item.progressPercent && !item.checklistText && (
+            <div className="mt-3 pt-2 flex items-center gap-2">
+              <div className="w-full h-1.5 rounded-full bg-[#e7eefe] dark:bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-black dark:bg-white transition-all duration-500"
+                  style={{ width: `${item.progressPercent}%` }}
+                ></div>
+              </div>
+              <span className="text-[11px] font-bold text-[#45464c] dark:text-slate-400 shrink-0">
+                {item.progressPercent}% 경과
+              </span>
+            </div>
+          )}
+
+          {item.milestoneText && (
+            <div className="mt-3 pt-2.5 flex items-center justify-between text-[12px] text-[#45464c] dark:text-slate-300 bg-[#f0f3ff] dark:bg-slate-800/60 px-3 py-1.5 rounded-xl">
+              <span className="flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-rose-500">favorite</span>
+                {item.milestoneText}
+              </span>
+              <span className="material-symbols-outlined text-[16px] text-[#76777d]">arrow_forward</span>
+            </div>
+          )}
+        </article>
+      );
+    }
+
+    /**
+     * Interactive Delight Quote Card
+     */
+    function QuoteCard() {
+      return (
+        <section className="rounded-[20px] bg-[#f0f3ff] dark:bg-slate-900/80 border border-slate-100 dark:border-slate-800 p-4 sm:p-5 flex items-center justify-between gap-3 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#6ffbbe] dark:bg-emerald-600 flex items-center justify-center text-[#002113] dark:text-white shrink-0 shadow-sm">
+              <span className="material-symbols-outlined text-[20px]">auto_awesome</span>
+            </div>
+            <div className="flex flex-col">
+              <span className="text-[14px] font-bold text-[#151c27] dark:text-white">시간을 기록하면 순간이 됩니다</span>
+              <span className="text-[12px] text-[#45464c] dark:text-slate-400">모든 D-Day는 작은 축제의 시작입니다.</span>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /**
+     * Floating Action Button (FAB)
+     */
+    function FloatingAddButton({ onClick }) {
+      return (
+        <aside className="fixed bottom-24 right-5 z-40 max-w-md mx-auto">
+          <button
+            type="button"
+            onClick={onClick}
+            aria-label="새로운 디데이 등록"
+            className="flex items-center gap-2 pl-4 pr-5 h-14 rounded-full bg-black text-white dark:bg-white dark:text-black shadow-[0_8px_24px_rgba(0,0,0,0.24)] active:scale-95 transition-transform duration-150 cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[22px]">add</span>
+            <span className="text-[14px] font-bold tracking-tight">디데이 추가</span>
+          </button>
+        </aside>
+      );
+    }
+
+    /**
+     * Bottom Navigation Bar
+     */
+    function BottomNav({ activeTab, onTabChange }) {
+      const tabs = [
+        { id: 'events', label: '이벤트', icon: 'event' },
+        { id: 'calendar', label: '캘린더', icon: 'calendar_today' },
+        { id: 'analytics', label: '통계', icon: 'insights' },
+        { id: 'settings', label: '설정', icon: 'settings' }
+      ];
+
+      return (
+        <nav className="fixed bottom-0 w-full z-50 pb-safe px-5 mb-3 pointer-events-none">
+          <div className="max-w-md mx-auto pointer-events-auto bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-full shadow-[0_6px_28px_rgba(0,0,0,0.08)] border border-slate-200/60 dark:border-slate-800 p-1.5 flex items-center justify-between">
+            {tabs.map(tab => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => onTabChange(tab.id)}
+                  className={`flex-1 flex flex-col items-center justify-center h-12 rounded-full transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-black text-white dark:bg-white dark:text-black shadow-sm font-bold'
+                      : 'text-[#45464c] dark:text-slate-400 hover:text-black dark:hover:text-white'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[20px]">{tab.icon}</span>
+                  <span className="text-[10px] font-bold mt-0.5 tracking-tight">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      );
+    }
+
+    /**
+     * Add/Edit D-Day Modal
+     */
+    function DDayFormModal({ isOpen, itemToEdit, onClose, onSave, showToast }) {
+      if (!isOpen) return null;
+
+      const [title, setTitle] = useState('');
+      const [targetDate, setTargetDate] = useState('');
+      const [category, setCategory] = useState('trip');
+      const [subLabel, setSubLabel] = useState('');
+      const [memo, setMemo] = useState('');
+      const [isHero, setIsHero] = useState(false);
+
+      useEffect(() => {
+        if (itemToEdit) {
+          setTitle(itemToEdit.title || '');
+          setTargetDate(itemToEdit.targetDate || '');
+          setCategory(itemToEdit.category || 'trip');
+          setSubLabel(itemToEdit.subLabel || '');
+          setMemo(itemToEdit.memo || '');
+          setIsHero(itemToEdit.isHero || false);
+        } else {
+          setTitle('');
+          setTargetDate(addDaysToToday(7));
+          setCategory('trip');
+          setSubLabel('');
+          setMemo('');
+          setIsHero(false);
+        }
+      }, [itemToEdit, isOpen]);
+
+      function handleSubmit(e) {
+        e.preventDefault();
+        if (!title.trim()) {
+          showToast('이벤트 제목을 입력해주세요.', 'error');
+          return;
+        }
+        if (!targetDate) {
+          showToast('목표 날짜를 선택해주세요.', 'error');
+          return;
+        }
+
+        const catObj = CATEGORIES.find(c => c.id === category) || CATEGORIES[1];
+
+        onSave({
+          id: itemToEdit ? itemToEdit.id : undefined,
+          title: title.trim(),
+          targetDate,
+          category,
+          categoryLabel: catObj.label,
+          subLabel: subLabel.trim(),
+          memo: memo.trim(),
+          isHero,
+          isCompleted: itemToEdit ? itemToEdit.isCompleted : false
+        });
+
+        onClose();
+        showToast(itemToEdit ? '일정이 성공적으로 수정되었습니다.' : '새로운 D-Day가 등록되었습니다! ✨', 'success');
+      }
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-[28px] shadow-2xl border border-slate-100 dark:border-slate-800 p-6 animate-modal-pop">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <h3 className="text-[18px] font-bold text-slate-900 dark:text-white">
+                {itemToEdit ? 'D-Day 일정 수정' : '새 D-Day 등록'}
+              </h3>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  이벤트 제목 <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="예: Paris Trip (파리 여행)"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#f0f3ff] dark:bg-slate-800 border-none text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-black dark:focus:ring-white transition-all"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  목표 날짜 <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={targetDate}
+                  onChange={(e) => setTargetDate(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#f0f3ff] dark:bg-slate-800 border-none text-slate-900 dark:text-white focus:ring-2 focus:ring-black dark:focus:ring-white transition-all"
+                />
+                <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-slate-400">
+                  <span>빠른 선택:</span>
+                  <button type="button" onClick={() => setTargetDate(getTodayString())} className="hover:text-black dark:hover:text-white underline">오늘</button>
+                  <span>•</span>
+                  <button type="button" onClick={() => setTargetDate(addDaysToToday(7))} className="hover:text-black dark:hover:text-white underline">+7일</button>
+                  <span>•</span>
+                  <button type="button" onClick={() => setTargetDate(addDaysToToday(30))} className="hover:text-black dark:hover:text-white underline">+30일</button>
+                  <span>•</span>
+                  <button type="button" onClick={() => setTargetDate(addDaysToToday(100))} className="hover:text-black dark:hover:text-white underline">+100일</button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 dark:text-slate-300 mb-1.5">카테고리</label>
+                <div className="grid grid-cols-3 gap-2">
+                  {CATEGORIES.filter(c => c.id !== 'all').map(cat => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setCategory(cat.id)}
+                      className={`py-2 px-2 text-[12px] font-bold rounded-xl border transition-all ${
+                        category === cat.id
+                          ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-sm'
+                          : 'bg-[#f0f3ff] dark:bg-slate-800 border-transparent text-slate-700 dark:text-slate-300 hover:bg-[#e2e8f8]'
+                      }`}
+                    >
+                      {cat.icon} {cat.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  보조 텍스트 (예: 에펠탑 투어, 오늘 마감)
+                </label>
+                <input
+                  type="text"
+                  placeholder="예: 에펠탑 투어"
+                  value={subLabel}
+                  onChange={(e) => setSubLabel(e.target.value)}
+                  className="w-full px-3.5 py-2 text-sm rounded-xl bg-[#f0f3ff] dark:bg-slate-800 border-none text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-black dark:focus:ring-white transition-all"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[12px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  메모 (선택)
+                </label>
+                <textarea
+                  rows="2"
+                  placeholder="자세한 일정 메모를 남겨보세요"
+                  value={memo}
+                  onChange={(e) => setMemo(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-xl bg-[#f0f3ff] dark:bg-slate-800 border-none text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-black dark:focus:ring-white transition-all"
+                ></textarea>
+              </div>
+
+              <div className="flex items-center gap-2 pt-1">
+                <input
+                  type="checkbox"
+                  id="isHeroCheck"
+                  checked={isHero}
+                  onChange={(e) => setIsHero(e.target.checked)}
+                  className="w-4 h-4 rounded text-black focus:ring-black cursor-pointer"
+                />
+                <label for="isHeroCheck" className="text-[12px] font-bold text-slate-700 dark:text-slate-300 cursor-pointer">
+                  상단 대표 하이라이트 카드로 설정
+                </label>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl"
+                >
+                  취소
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 text-sm font-bold bg-black text-white dark:bg-white dark:text-black rounded-xl shadow-md active:scale-95 transition-transform"
+                >
+                  {itemToEdit ? '수정 완료' : '등록하기'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    /**
+     * Card Detail / Action Modal
+     */
+    function CardDetailModal({ item, isOpen, onClose, onEdit, onToggleComplete, onDelete, onShare }) {
+      if (!isOpen || !item) return null;
+
+      const { badgeText, formattedDate, relativeText, remainingHours } = calculateDday(item.targetDate);
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-[28px] shadow-2xl border border-slate-100 dark:border-slate-800 p-6 animate-modal-pop">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#e2e8f8] dark:bg-slate-800 text-[#45464c] dark:text-slate-300">
+                {item.categoryLabel || '일정'}
+              </span>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            <div className="py-4 space-y-3">
+              <div className="flex items-baseline justify-between">
+                <h3 className="text-[20px] font-bold text-slate-900 dark:text-white">
+                  {item.title}
+                </h3>
+                <span className="text-[26px] font-extrabold text-black dark:text-white">
+                  {badgeText}
+                </span>
+              </div>
+
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-[16px]">calendar_today</span>
+                <span>{formattedDate}</span>
+              </p>
+
+              {item.subLabel && (
+                <p className="text-[12px] font-semibold text-[#006c49] dark:text-[#4edea3]">
+                  태그: {item.subLabel}
+                </p>
+              )}
+
+              {item.memo && (
+                <div className="bg-[#f0f3ff] dark:bg-slate-800/80 p-3 rounded-2xl text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {item.memo}
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => { onToggleComplete(item.id); onClose(); }}
+                  className={`py-2.5 rounded-xl text-[13px] font-bold transition-colors ${
+                    item.isCompleted
+                      ? 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200'
+                      : 'bg-[#6ffbbe] text-[#002113]'
+                  }`}
+                >
+                  {item.isCompleted ? '진행 중으로 변경' : '✓ 완료 체크'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { onShare(item); }}
+                  className="py-2.5 rounded-xl text-[13px] font-bold bg-[#f0f3ff] dark:bg-slate-800 text-slate-900 dark:text-white flex items-center justify-center gap-1"
+                >
+                  <span className="material-symbols-outlined text-[16px]">share</span>
+                  <span>공유/복사</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => { onClose(); onEdit(item); }}
+                  className="py-2 rounded-xl text-[13px] font-bold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                >
+                  수정
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { onClose(); onDelete(item); }}
+                  className="py-2 rounded-xl text-[13px] font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                >
+                  삭제
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /**
+     * Delete Confirmation Modal
+     */
+    function DeleteConfirmModal({ item, isOpen, onClose, onConfirm }) {
+      if (!isOpen || !item) return null;
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="w-full max-w-xs bg-white dark:bg-slate-900 rounded-[28px] shadow-2xl p-6 text-center animate-modal-pop">
+            <div className="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-950/80 text-rose-500 mx-auto mb-3 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[24px]">delete</span>
+            </div>
+            <h4 className="text-[16px] font-bold text-slate-900 dark:text-white mb-1">D-Day를 삭제하시겠습니까?</h4>
+            <p className="text-[12px] text-slate-500 dark:text-slate-400 mb-5 break-words">
+              '{item.title}' 일정이 삭제되며 복구할 수 없습니다.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="py-2 text-[13px] font-semibold rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                onClick={() => onConfirm(item.id)}
+                className="py-2 text-[13px] font-bold rounded-xl bg-rose-600 text-white shadow-sm active:scale-95"
+              >
+                삭제하기
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /**
+     * Calendar View Tab
+     */
+    function CalendarView({ ddays, onClickItem }) {
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      const daysArray = [];
+      for (let i = 0; i < firstDay; i++) {
+        daysArray.push(null);
+      }
+      for (let d = 1; d <= totalDays; d++) {
+        daysArray.push(d);
+      }
+
+      const monthName = `${currentYear}년 ${currentMonth + 1}월`;
+
+      return (
+        <div className="bg-white dark:bg-slate-900 rounded-[24px] p-5 shadow-sm border border-slate-100 dark:border-slate-800 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+            <h3 className="text-[16px] font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px]">calendar_month</span>
+              <span>{monthName}</span>
+            </h3>
+            <span className="text-[11px] font-bold text-slate-400">이번 달 D-Day 한눈에 보기</span>
+          </div>
+
+          <div className="grid grid-cols-7 gap-1 text-center text-[12px] font-bold text-slate-400 pb-1">
+            <span className="text-rose-500">일</span>
+            <span>월</span>
+            <span>화</span>
+            <span>수</span>
+            <span>목</span>
+            <span>금</span>
+            <span className="text-blue-500">토</span>
+          </div>
+
+          <div className="grid grid-cols-7 gap-1 text-center">
+            {daysArray.map((day, idx) => {
+              if (day === null) {
+                return <div key={`empty-${idx}`} className="h-10"></div>;
+              }
+
+              const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+              const matchedItems = ddays.filter(item => item.targetDate === dateStr);
+              const isToday = day === now.getDate();
+
+              return (
+                <div
+                  key={`day-${day}`}
+                  className={`h-11 rounded-xl flex flex-col items-center justify-center p-0.5 relative transition-colors ${
+                    isToday ? 'bg-black text-white dark:bg-white dark:text-black font-extrabold' : 'hover:bg-[#f0f3ff] dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200'
+                  }`}
+                >
+                  <span className="text-[12px]">{day}</span>
+                  {matchedItems.length > 0 && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#006c49] dark:bg-[#4edea3] mt-0.5"></span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <span className="text-[12px] font-bold text-slate-500">등록된 일정 목록</span>
+            {ddays.map(item => (
+              <div
+                key={item.id}
+                onClick={() => onClickItem(item)}
+                className="flex items-center justify-between p-2.5 rounded-xl bg-[#f0f3ff] dark:bg-slate-800/60 cursor-pointer hover:bg-[#e2e8f8]"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="text-xs">{item.category === 'trip' ? '✈️' : item.category === 'exam' ? '📚' : item.category === 'love' ? '❤️' : '📅'}</span>
+                  <span className="text-[13px] font-bold text-slate-800 dark:text-slate-200">{item.title}</span>
+                </div>
+                <span className="text-[11px] font-bold text-[#006c49] dark:text-[#4edea3]">{calculateDday(item.targetDate).badgeText}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    /**
+     * Analytics View Tab
+     */
+    function AnalyticsView({ ddays }) {
+      const stats = useMemo(() => {
+        let upcoming = 0;
+        let today = 0;
+        let past = 0;
+        let completed = 0;
+
+        ddays.forEach(item => {
+          if (item.isCompleted) {
+            completed++;
+            return;
+          }
+          const { diffDays } = calculateDday(item.targetDate);
+          if (diffDays === 0) today++;
+          else if (diffDays > 0) upcoming++;
+          else past++;
+        });
+
+        return { total: ddays.length, upcoming, today, past, completed };
+      }, [ddays]);
+
+      return (
+        <div className="space-y-4">
+          <div className="bg-white dark:bg-slate-900 rounded-[24px] p-5 shadow-sm border border-slate-100 dark:border-slate-800">
+            <h3 className="text-[16px] font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px]">insights</span>
+              <span>D-Day 상태 통계</span>
+            </h3>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-4 rounded-2xl bg-[#f0f3ff] dark:bg-slate-800">
+                <span className="text-[11px] font-bold text-slate-400 block mb-1">총 등록 일정</span>
+                <span className="text-[28px] font-extrabold text-black dark:text-white">{stats.total}</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#6ffbbe]/25 dark:bg-emerald-950/40">
+                <span className="text-[11px] font-bold text-[#00714d] dark:text-emerald-400 block mb-1">다가오는 일정</span>
+                <span className="text-[28px] font-extrabold text-[#006c49] dark:text-emerald-300">{stats.upcoming}</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40">
+                <span className="text-[11px] font-bold text-amber-600 block mb-1">오늘 D-Day</span>
+                <span className="text-[28px] font-extrabold text-amber-600">{stats.today}</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-purple-50 dark:bg-purple-950/40">
+                <span className="text-[11px] font-bold text-purple-600 block mb-1">완료된 일정</span>
+                <span className="text-[28px] font-extrabold text-purple-600">{stats.completed}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    /**
+     * Settings View Tab
+     */
+    function SettingsView({ onResetSamples, onClearAll, onExport, onImport }) {
+      const fileRef = useRef(null);
+
+      return (
+        <div className="bg-white dark:bg-slate-900 rounded-[24px] p-5 shadow-sm border border-slate-100 dark:border-slate-800 space-y-4">
+          <h3 className="text-[16px] font-bold text-slate-900 dark:text-white flex items-center gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+            <span className="material-symbols-outlined text-[18px]">settings</span>
+            <span>데이터 관리 및 설정</span>
+          </h3>
+
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={onExport}
+              className="w-full py-3 px-4 rounded-2xl bg-[#f0f3ff] dark:bg-slate-800 text-[13px] font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between hover:bg-[#e2e8f8]"
+            >
+              <span className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[18px]">download</span>
+                <span>데이터 백업 (JSON 다운로드)</span>
+              </span>
+              <span className="material-symbols-outlined text-[18px] text-slate-400">chevron_right</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => fileRef.current && fileRef.current.click()}
+              className="w-full py-3 px-4 rounded-2xl bg-[#f0f3ff] dark:bg-slate-800 text-[13px] font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between hover:bg-[#e2e8f8]"
+            >
+              <span className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[18px]">upload</span>
+                <span>데이터 복원 (JSON 파일 선택)</span>
+              </span>
+              <span className="material-symbols-outlined text-[18px] text-slate-400">chevron_right</span>
+            </button>
+            <input type="file" ref={fileRef} onChange={onImport} accept=".json" className="hidden" />
+
+            <button
+              type="button"
+              onClick={onResetSamples}
+              className="w-full py-3 px-4 rounded-2xl bg-[#f0f3ff] dark:bg-slate-800 text-[13px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center justify-between hover:bg-[#e2e8f8]"
+            >
+              <span className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[18px]">restart_alt</span>
+                <span>기본 샘플 데이터로 복원</span>
+              </span>
+              <span className="material-symbols-outlined text-[18px] text-slate-400">chevron_right</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClearAll}
+              className="w-full py-3 px-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-[13px] font-bold text-rose-600 dark:text-rose-400 flex items-center justify-between hover:bg-rose-100"
+            >
+              <span className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[18px]">delete_forever</span>
+                <span>모든 데이터 초기화</span>
+              </span>
+              <span className="material-symbols-outlined text-[18px] text-rose-400">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    /**
+     * Floating Toast Feedback
+     */
+    function Toast({ toast }) {
+      if (!toast) return null;
+      const isError = toast.type === 'error';
+
+      return (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 animate-toast pointer-events-none w-full max-w-xs px-4">
+          <div className={`flex items-center gap-2 px-4 py-3 rounded-2xl shadow-xl text-white text-[13px] font-bold ${
+            isError ? 'bg-rose-600' : 'bg-black dark:bg-white dark:text-black'
+          }`}>
+            <span>{isError ? '⚠️' : '✓'}</span>
+            <span>{toast.message}</span>
+          </div>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // MAIN APP COMPONENT
+    // ==========================================
+    function App() {
+      // 1. Theme State
+      const [theme, setTheme] = useState(() => {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved) return saved;
+          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        } catch (e) {
+          return 'light';
+        }
+      });
+
+      useEffect(() => {
+        const root = document.documentElement;
+        if (theme === 'dark') {
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+        try {
+          localStorage.setItem(THEME_KEY, theme);
+        } catch (e) {}
+      }, [theme]);
+
+      const toggleTheme = useCallback(() => {
+        setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+      }, []);
+
+      // 2. D-Day Items State
+      const [ddays, setDdays] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {
+          console.error('Failed to parse localStorage data:', e);
+        }
+        return getInitialItems();
+      });
+
+      useEffect(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(ddays));
+        } catch (e) {
+          console.error('Failed to save to localStorage:', e);
+        }
+      }, [ddays]);
+
+      // 3. Navigation & Filters
+      const [activeTab, setActiveTab] = useState('events'); // events | calendar | analytics | settings
+      const [selectedCategory, setSelectedCategory] = useState('all');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [isSearching, setIsSearching] = useState(false);
+
+      // 4. Modals State
+      const [isFormOpen, setIsFormOpen] = useState(false);
+      const [itemToEdit, setItemToEdit] = useState(null);
+      const [detailItem, setDetailItem] = useState(null);
+      const [itemToDelete, setItemToDelete] = useState(null);
+      const [toast, setToast] = useState(null);
+
+      const showToast = useCallback((message, type = 'success') => {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 2800);
+      }, []);
+
+      // Realtime Date string for SubHeader
+      const currentDateStr = useMemo(() => {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        const dayNames = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+        return `${y}. ${m}. ${d} ${dayNames[now.getDay()]}`;
+      }, []);
+
+      // Counts
+      const activeCount = useMemo(() => ddays.filter(d => !d.isCompleted).length, [ddays]);
+      const completedCount = useMemo(() => ddays.filter(d => d.isCompleted).length, [ddays]);
+
+      const categoryCounts = useMemo(() => {
+        const counts = {};
+        ddays.forEach(item => {
+          counts[item.category] = (counts[item.category] || 0) + 1;
+        });
+        return counts;
+      }, [ddays]);
+
+      // Featured Hero Item (Paris Trip or closest upcoming)
+      const heroItem = useMemo(() => {
+        const explicitHero = ddays.find(d => d.isHero && !d.isCompleted);
+        if (explicitHero) return explicitHero;
+
+        const uncompleted = ddays.filter(d => !d.isCompleted);
+        const upcoming = uncompleted
+          .map(d => ({ ...d, calc: calculateDday(d.targetDate) }))
+          .filter(d => d.calc.diffDays >= 0)
+          .sort((a, b) => a.calc.diffDays - b.calc.diffDays);
+
+        return upcoming.length > 0 ? upcoming[0] : (uncompleted[0] || null);
+      }, [ddays]);
+
+      // Filtered events stream (excluding hero item from the stream to match the screenshot)
+      const streamItems = useMemo(() => {
+        let result = ddays.filter(item => heroItem ? item.id !== heroItem.id : true);
+
+        if (selectedCategory !== 'all') {
+          result = result.filter(item => item.category === selectedCategory);
+        }
+
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase().trim();
+          result = result.filter(item =>
+            item.title.toLowerCase().includes(q) ||
+            (item.memo && item.memo.toLowerCase().includes(q)) ||
+            (item.subLabel && item.subLabel.toLowerCase().includes(q))
+          );
+        }
+
+        return result;
+      }, [ddays, heroItem, selectedCategory, searchQuery]);
+
+      // CRUD Handlers
+      const handleSave = useCallback((data) => {
+        if (data.id) {
+          setDdays(prev => prev.map(item => item.id === data.id ? { ...item, ...data } : item));
+        } else {
+          const newItem = {
+            ...data,
+            id: 'item-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+            createdAt: new Date().toISOString()
+          };
+          setDdays(prev => [newItem, ...prev]);
+        }
+      }, []);
+
+      const handleToggleComplete = useCallback((id) => {
+        setDdays(prev => prev.map(item => {
+          if (item.id === id) {
+            const nextVal = !item.isCompleted;
+            showToast(nextVal ? '일정이 완료 처리되었습니다! 🎉' : '일정이 진행 중으로 변경되었습니다.', 'success');
+            return { ...item, isCompleted: nextVal };
+          }
+          return item;
+        }));
+      }, [showToast]);
+
+      const handleDeleteConfirm = useCallback((id) => {
+        setDdays(prev => prev.filter(item => item.id !== id));
+        setItemToDelete(null);
+        showToast('일정이 안전하게 삭제되었습니다.', 'success');
+      }, [showToast]);
+
+      const handleShare = useCallback((item) => {
+        const { badgeText, formattedDate } = calculateDday(item.targetDate);
+        const text = `[D-DAY Momentum] ${item.title}: ${badgeText} (${formattedDate})`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('클립보드에 복사되었습니다! 📋', 'success');
+          }).catch(() => {
+            showToast(text, 'success');
+          });
+        } else {
+          showToast(text, 'success');
+        }
+      }, [showToast]);
+
+      const handleExport = useCallback(() => {
+        const jsonStr = JSON.stringify(ddays, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `dday-momentum-${getTodayString()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('데이터가 백업 파일로 저장되었습니다.', 'success');
+      }, [ddays, showToast]);
+
+      const handleImport = useCallback((e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const parsed = JSON.parse(event.target.result);
+            if (Array.isArray(parsed)) {
+              setDdays(parsed);
+              showToast('데이터가 성공적으로 복원되었습니다!', 'success');
+            } else {
+              showToast('올바르지 않은 백업 파일 형식입니다.', 'error');
+            }
+          } catch (err) {
+            showToast('파일을 읽는 중 오류가 발생했습니다.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      }, [showToast]);
+
+      const handleResetSamples = useCallback(() => {
+        if (confirm('기본 샘플 데이터로 복원하시겠습니까?')) {
+          setDdays(getInitialItems());
+          showToast('기본 샘플 데이터가 복원되었습니다.', 'success');
+        }
+      }, [showToast]);
+
+      const handleClearAll = useCallback(() => {
+        if (confirm('정말 모든 데이터를 삭제하시겠습니까? (되돌릴 수 없습니다)')) {
+          setDdays([]);
+          showToast('모든 일정이 초기화되었습니다.', 'success');
+        }
+      }, [showToast]);
+
+      return (
+        <div className="flex-1 flex flex-col w-full max-w-md mx-auto relative bg-[#f9f9ff] dark:bg-slate-950 min-h-screen">
+          {/* Header */}
+          <AppHeader
+            theme={theme}
+            toggleTheme={toggleTheme}
+            onOpenAdd={() => { setItemToEdit(null); setIsFormOpen(true); }}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            isSearching={isSearching}
+            setIsSearching={setIsSearching}
+          />
+
+          {/* Main Content Area */}
+          <main className="flex flex-col relative w-full pt-16 pb-28 px-5 flex-1">
+            <div className="flex flex-col w-full gap-5 mt-2">
+              {activeTab === 'events' && (
+                <>
+                  {/* 1. Sub-header & Quick Meta Snapshot */}
+                  <SubHeader
+                    currentDateStr={currentDateStr}
+                    activeCount={activeCount}
+                    completedCount={completedCount}
+                  />
+
+                  {/* 2. Hero Highlight Card (Imminent Event) */}
+                  <HeroHighlightCard
+                    item={heroItem}
+                    onClickDetail={(item) => setDetailItem(item)}
+                  />
+
+                  {/* 3. Category Filter Pills Bar */}
+                  <CategoryFilterBar
+                    selectedCategory={selectedCategory}
+                    onSelectCategory={setSelectedCategory}
+                    categoryCounts={categoryCounts}
+                    totalCount={ddays.length}
+                  />
+
+                  {/* 4. Modular Milestone Cards Stream */}
+                  <section className="flex flex-col gap-3.5" id="eventsList">
+                    {streamItems.length === 0 ? (
+                      <div className="py-12 text-center bg-white dark:bg-slate-900 rounded-[20px] border border-dashed border-slate-200 dark:border-slate-800 p-6">
+                        <span className="material-symbols-outlined text-[32px] text-slate-300 dark:text-slate-600 block mb-2">event_busy</span>
+                        <p className="text-[13px] font-bold text-slate-500">해당 조건의 일정이 없습니다</p>
+                        <button
+                          type="button"
+                          onClick={() => { setSelectedCategory('all'); setSearchQuery(''); }}
+                          className="mt-3 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#f0f3ff] dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                        >
+                          필터 초기화
+                        </button>
+                      </div>
+                    ) : (
+                      streamItems.map(item => (
+                        <MilestoneCard
+                          key={item.id}
+                          item={item}
+                          onToggleComplete={handleToggleComplete}
+                          onClickCard={(it) => setDetailItem(it)}
+                          onDelete={(it) => setItemToDelete(it)}
+                          onShare={handleShare}
+                        />
+                      ))
+                    )}
+                  </section>
+
+                  {/* 5. Interactive Delight Quote Card */}
+                  <QuoteCard />
+                </>
+              )}
+
+              {activeTab === 'calendar' && (
+                <CalendarView
+                  ddays={ddays}
+                  onClickItem={(item) => setDetailItem(item)}
+                />
+              )}
+
+              {activeTab === 'analytics' && (
+                <AnalyticsView ddays={ddays} />
+              )}
+
+              {activeTab === 'settings' && (
+                <SettingsView
+                  onResetSamples={handleResetSamples}
+                  onClearAll={handleClearAll}
+                  onExport={handleExport}
+                  onImport={handleImport}
+                />
+              )}
+            </div>
+          </main>
+
+          {/* Floating Action Button (FAB) */}
+          <FloatingAddButton onClick={() => { setItemToEdit(null); setIsFormOpen(true); }} />
+
+          {/* Bottom Floating Navigation Bar */}
+          <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
+
+          {/* Add / Edit Modal */}
+          <DDayFormModal
+            isOpen={isFormOpen}
+            itemToEdit={itemToEdit}
+            onClose={() => { setIsFormOpen(false); setItemToEdit(null); }}
+            onSave={handleSave}
+            showToast={showToast}
+          />
+
+          {/* Detail View / Action Sheet Modal */}
+          <CardDetailModal
+            item={detailItem}
+            isOpen={!!detailItem}
+            onClose={() => setDetailItem(null)}
+            onEdit={(item) => { setItemToEdit(item); setIsFormOpen(true); }}
+            onToggleComplete={handleToggleComplete}
+            onDelete={(item) => setItemToDelete(item)}
+            onShare={handleShare}
+          />
+
+          {/* Delete Confirm Modal */}
+          <DeleteConfirmModal
+            item={itemToDelete}
+            isOpen={!!itemToDelete}
+            onClose={() => setItemToDelete(null)}
+            onConfirm={handleDeleteConfirm}
+          />
+
+          {/* Floating Toast Notification */}
+          <Toast toast={toast} />
+        </div>
+      );
+    }
+
+    // Render React App
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
